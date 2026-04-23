@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+.venv/
+
+# Docker secrets
+docker/.env
+
+# Benchmark results (generated output, not source)
+benchmark/results/
+
+# IDE
+.DS_Store
+
+# Developer notes
+notes/

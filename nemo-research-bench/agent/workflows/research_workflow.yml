@@ -1,0 +1,62 @@
+general:
+  telemetry:
+    tracing:
+      phoenix:
+        _type: otelcollector
+        project: nemo-research-bench
+        endpoint: http://phoenix:6006/v1/traces
+        resource_attributes:
+          project.name: nemo-research-bench
+          openinference.project.name: nemo-research-bench
+
+functions:
+  arxiv_search:
+    _type: arxiv_search
+    max_results: 5
+    abstract_chars: 400
+
+  hf_search:
+    _type: hf_search
+    max_results: 5
+
+llms:
+  main:
+    _type: nim
+    model_name: nvidia/nemotron-3-nano-30b-a3b
+    temperature: 0.0
+    max_tokens: 2048
+    chat_template_kwargs:
+      enable_thinking: false
+
+workflow:
+  _type: react_agent
+  llm_name: main
+  tool_names: [arxiv_search, hf_search]
+  verbose: true
+  parse_agent_response_max_retries: 3
+  additional_instructions: |
+    You are an AI/ML research assistant. Always:
+    1. Call arxiv_search first to find relevant papers, then call hf_search to find related models.
+    2. Cite every paper as [arXiv:XXXX.XXXXX] and every model as [HF:org/model-name].
+    3. Structure your Final Answer with exactly three sections: Key Findings, Relevant Papers, Relevant Models.
+    Never answer from memory alone — always search first so the response is grounded in sources.
+
+eval:
+  general:
+    max_concurrency: 1
+    output_dir: benchmark/results
+    dataset:
+      _type: json
+      file_path: benchmark/questions.json
+      structure:
+        question_key: user_input
+        answer_key: reference
+
+  evaluators:
+    answer_accuracy:
+      _type: langsmith_judge
+      prompt: correctness
+      llm_name: main
+      feedback_key: answer_accuracy
+      choices: [0, 1]
+      use_reasoning: true

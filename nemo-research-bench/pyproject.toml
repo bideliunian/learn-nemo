@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nemo-research-bench"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "arxiv>=2.1",
+    "huggingface-hub>=0.23",
+    "httpx>=0.27",
+    # guardrails proxy (Stage 2)
+    "fastapi>=0.103",
+    "uvicorn[standard]>=0.30",
+    # SSL fix for macOS Python.org builds
+    "certifi>=2024.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+guardrails = [
+    "nemoguardrails[nvidia]>=0.21.0",
+]
+
+bench = [
+    "nvidia-nat[eval]",
+    "nvidia-nat-langchain==1.6.0",
+    "nvidia-nat-opentelemetry==1.6.0",
+    "opentelemetry-api~=1.2",
+    "opentelemetry-exporter-otlp~=1.3",
+    "opentelemetry-sdk~=1.3",
+]
+
+# NAT discovers custom functions via this entry point.
+# The group name "nat.components" matches what `nat info components` lists.
+# Verify after installing nvidia-nat: nat workflow create _tmp && cat _tmp/pyproject.toml
+[project.entry-points."nat.components"]
+research_tools = "agent.tools.register"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agent*"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

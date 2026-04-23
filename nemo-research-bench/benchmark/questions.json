@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "user_input": "What is LoRA and how does it reduce fine-tuning compute?",
+    "reference": "LoRA (Low-Rank Adaptation) reduces fine-tuning compute by decomposing weight update matrices into two low-rank matrices, drastically cutting trainable parameters. The original pre-trained weights are frozen and only the small adapter matrices are trained, enabling fine-tuning of large models on consumer hardware while preserving performance."
+  },
+  {
+    "id": 2,
+    "user_input": "What is QLoRA and how does it enable fine-tuning of very large models?",
+    "reference": "QLoRA combines 4-bit NormalFloat quantization of the frozen base model with LoRA adapters trained in full precision. This allows fine-tuning a 65B parameter model on a single 48GB GPU while maintaining full 16-bit performance quality, enabling large-scale fine-tuning on accessible hardware."
+  },
+  {
+    "id": 3,
+    "user_input": "What is Flash Attention and why does it improve LLM training efficiency?",
+    "reference": "Flash Attention is an IO-aware exact attention algorithm that uses tiling to reduce reads and writes between GPU high-bandwidth memory and SRAM. It computes attention in blocks, reducing memory complexity from O(n\u00b2) to O(n) and achieving significant speedups without approximation, enabling training on longer sequences."
+  },
+  {
+    "id": 4,
+    "user_input": "How do Mixture of Experts (MoE) models scale efficiently?",
+    "reference": "MoE models use sparse activation, routing each input token to only a subset of expert sub-networks (e.g., top-2 out of 8). This allows the total parameter count to scale without proportionally increasing compute per forward pass, giving large model capacity at the inference cost of a smaller dense model."
+  },
+  {
+    "id": 5,
+    "user_input": "What is RLHF and how is it used to align language models?",
+    "reference": "RLHF (Reinforcement Learning from Human Feedback) aligns LLMs by first collecting human preference rankings between model outputs, training a reward model on those preferences, and then fine-tuning the LLM with PPO (Proximal Policy Optimization) to maximize reward. This steers model behavior toward helpfulness and harmlessness."
+  },
+  {
+    "id": 6,
+    "user_input": "What is DPO (Direct Preference Optimization) and how does it differ from RLHF?",
+    "reference": "DPO directly optimizes for human preferences without requiring a separate reward model or RL training loop. It reformulates the preference learning objective as a supervised learning problem using a KL-divergence-based loss on preference pairs. DPO is simpler and more stable than RLHF while achieving comparable alignment quality."
+  },
+  {
+    "id": 7,
+    "user_input": "What is Retrieval-Augmented Generation (RAG) and what problem does it solve?",
+    "reference": "RAG combines a retrieval system with a generative model to ground outputs in external knowledge. The retriever fetches relevant documents at inference time and the generator conditions its response on them. RAG solves LLM knowledge staleness and hallucination by providing up-to-date, verifiable context without retraining."
+  },
+  {
+    "id": 8,
+    "user_input": "How does speculative decoding accelerate LLM inference?",
+    "reference": "Speculative decoding uses a small draft model to propose multiple candidate tokens in parallel, then a larger target model verifies them in a single forward pass. Accepted tokens are kept and rejected ones are resampled. This achieves 2-4x speedup over autoregressive decoding while producing outputs identical in distribution to the target model."
+  },
+  {
+    "id": 9,
+    "user_input": "What is instruction tuning and why is it important for LLM usability?",
+    "reference": "Instruction tuning fine-tunes a pretrained LLM on datasets of instruction-response pairs covering diverse tasks. It teaches the model to follow natural language instructions rather than just completing text, dramatically improving zero-shot task performance and making the model useful in assistant applications without task-specific prompting."
+  },
+  {
+    "id": 10,
+    "user_input": "What is chain-of-thought (CoT) prompting and when does it help?",
+    "reference": "Chain-of-thought prompting elicits step-by-step reasoning by including explicit reasoning traces in few-shot examples or using 'think step by step' instructions. It consistently improves accuracy on multi-step arithmetic, commonsense, and symbolic reasoning tasks, with larger models benefiting more due to emergent reasoning capabilities."
+  },
+  {
+    "id": 11,
+    "user_input": "What is PEFT and what are its main approaches?",
+    "reference": "PEFT (Parameter-Efficient Fine-Tuning) adapts pretrained models for downstream tasks by training only a small fraction of parameters. Main approaches include LoRA (low-rank weight updates), prefix tuning (trainable prefix tokens), prompt tuning (soft prompt embeddings), and adapter layers (small bottleneck modules inserted between transformer layers)."
+  },
+  {
+    "id": 12,
+    "user_input": "What is knowledge distillation and how is it applied to LLMs?",
+    "reference": "Knowledge distillation trains a small student model to mimic a large teacher model by matching the teacher's output probability distributions (logit distillation) or intermediate representations. Applied to LLMs, it produces compact models that retain much of the teacher's capability, reducing serving costs. Techniques include sequence-level KD and token-level KL divergence minimization."
+  },
+  {
+    "id": 13,
+    "user_input": "What is Grouped Query Attention (GQA) and how does it improve inference efficiency?",
+    "reference": "GQA partitions query heads into groups that share a single key-value head, interpolating between Multi-Head Attention (one KV per query head) and Multi-Query Attention (one shared KV). This reduces KV cache memory during inference and improves throughput with minimal quality degradation, as adopted in Llama 2 and Mistral."
+  },
+  {
+    "id": 14,
+    "user_input": "What is sliding window attention and why is it used for long contexts?",
+    "reference": "Sliding window attention restricts each token to attend only to a local window of W preceding tokens rather than the full sequence. This reduces attention complexity from O(n\u00b2) to O(n\u00b7W), making it practical for very long sequences. Mistral 7B uses it with window size 4096 alongside rolling buffer KV cache for efficient long-context processing."
+  },
+  {
+    "id": 15,
+    "user_input": "How does post-training quantization reduce LLM deployment costs?",
+    "reference": "Post-training quantization (PTQ) converts model weights from FP16/BF16 to lower precision formats like INT8 or INT4 after training, without retraining. This reduces model size and memory bandwidth requirements proportionally. Methods like GPTQ and AWQ minimize accuracy loss through calibration data and channel-wise scaling, enabling deployment on smaller GPUs."
+  },
+  {
+    "id": 16,
+    "user_input": "What is visual instruction tuning and what models use it?",
+    "reference": "Visual instruction tuning fine-tunes a vision-language model on image-text instruction pairs to follow visual instructions. LLaVA pioneered this by connecting a CLIP vision encoder to LLaMA via a projection layer and generating instruction data with GPT-4. It enables multimodal models to answer questions about images, perform visual reasoning, and describe scenes."
+  },
+  {
+    "id": 17,
+    "user_input": "What is prefix tuning and how does it differ from full fine-tuning?",
+    "reference": "Prefix tuning prepends a sequence of trainable continuous vectors to each transformer layer's key and value sequences. Only the prefix parameters are updated while the LLM is frozen. It achieves comparable performance to full fine-tuning with fewer than 0.1% trainable parameters, and prefixes can be swapped at inference time to switch tasks."
+  },
+  {
+    "id": 18,
+    "user_input": "What is model merging and what are its key techniques?",
+    "reference": "Model merging combines weights from multiple independently fine-tuned models without additional training. Key techniques include linear interpolation (weight averaging), SLERP (spherical linear interpolation for better geometric interpolation), TIES-merging (resolves sign conflicts and prunes redundant parameters), and DARE (drops delta parameters randomly before merging)."
+  },
+  {
+    "id": 19,
+    "user_input": "How does the self-attention mechanism in Transformers work?",
+    "reference": "Self-attention computes pairwise relationships between all positions in a sequence. Each token is projected into query, key, and value vectors. Attention scores are computed as scaled dot products of queries with all keys (divided by sqrt(d_k) to stabilize gradients), softmaxed to get weights, and used to aggregate values. Multi-head attention runs this in parallel across h subspaces."
+  },
+  {
+    "id": 20,
+    "user_input": "What is ORPO (Odds Ratio Preference Optimization) and how does it differ from DPO?",
+    "reference": "ORPO unifies supervised fine-tuning and preference alignment in a single training stage by adding an odds ratio penalty term to the standard SFT cross-entropy loss. Unlike DPO, which requires a separately fine-tuned reference model, ORPO needs no reference model and trains from the base pretrained model directly, reducing computational cost and memory while achieving strong alignment results."
+  }
+]

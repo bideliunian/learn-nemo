@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install nemoguardrails with nvidia extras (langchain-nvidia-ai-endpoints)
+# and uvicorn for serving the FastAPI app
+# g++ is needed to build the annoy wheel (transitive dep of fastembed)
+RUN pip install --no-cache-dir \
+    "nemoguardrails[nvidia]>=0.21.0" \
+    "fastapi>=0.103" \
+    "uvicorn[standard]>=0.30" \
+    "httpx>=0.27"
+
+# Copy guardrails config and the proxy script
+COPY agent/guardrails/ ./agent/guardrails/
+COPY scripts/guarded_server.py ./scripts/guarded_server.py
+COPY scripts/__init__.py ./scripts/__init__.py
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=5 \
+    CMD curl -sf http://localhost:8000/health || exit 1
+
+CMD ["uvicorn", "scripts.guarded_server:app", "--host", "0.0.0.0", "--port", "8000"]

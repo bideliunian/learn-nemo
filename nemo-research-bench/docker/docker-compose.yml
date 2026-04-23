@@ -1,0 +1,41 @@
+name: nemo-ai-research-agent
+
+services:
+  nat-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.agent
+    ports:
+      - "8080:8080"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+    restart: unless-stopped
+
+  guarded-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.guarded
+    ports:
+      - "8000:8000"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+      - NAT_BACKEND_URL=http://nat-agent:8080
+    depends_on:
+      - nat-agent
+    restart: unless-stopped
+
+  nat-ui:
+    image: nemo-ai-research-agent-nat-ui:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - NAT_BACKEND_URL=http://guarded-server:8000
+    depends_on:
+      - guarded-server
+    restart: unless-stopped
+
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    ports:
+      - "6006:6006"
+    restart: unless-stopped

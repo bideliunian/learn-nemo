@@ -1,0 +1,21 @@
+# Accidental home dir alias
+~/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+.venv/
+
+# Docker secrets
+**/docker/.env
+
+# Benchmark results
+**/benchmark/results/
+
+# Developer notes
+**/notes/
+
+# IDE
+.DS_Store

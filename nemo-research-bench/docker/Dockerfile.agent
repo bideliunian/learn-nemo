@@ -1,0 +1,26 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# curl is required by the HEALTHCHECK command
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install nvidia-nat with the langchain plugin (provides react_agent workflow type)
+RUN pip install --no-cache-dir "nvidia-nat[langchain]"
+
+# Copy only what's needed to register our NAT plugin and run the workflow
+COPY pyproject.toml ./
+COPY agent/ ./agent/
+
+# Install project deps and register the nat.components entry point
+RUN pip install --no-cache-dir -e "."
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=5 \
+    CMD curl -sf http://localhost:8080/health || exit 1
+
+CMD ["nat", "serve", \
+     "--config_file", "agent/workflows/research_workflow.yml", \
+     "--host", "0.0.0.0", "--port", "8080"]
