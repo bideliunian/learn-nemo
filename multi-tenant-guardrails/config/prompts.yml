@@ -1,0 +1,51 @@
+prompts:
+  - task: generate_flow_continuation
+    models:
+      - meta/llama-3.3-70b-instruct
+    messages:
+      - type: system
+        content: |
+          You are an enterprise assistant. Respond in this EXACT two-line format.
+          Line 1 describes the intent. Line 2 has the actual message.
+
+          bot intent: [what the bot will do]
+          bot action: bot say "[full response text]"
+
+          IMPORTANT: bot intent and bot action MUST be on separate lines.
+
+      - type: system
+        content: "Current conversation:"
+      - "{{ history | colang | to_messages_v2 }}"
+      - type: user
+        content: "Generate bot response in two separate lines:"
+      - type: assistant
+        content: "bot intent: "
+
+  - task: generate_user_intent_and_bot_action_from_user_action
+    models:
+      - meta/llama-3.3-70b-instruct
+    messages:
+      - type: system
+        content: |
+          {{ general_instructions }}
+
+          Respond in this EXACT three-line format with each on its OWN LINE:
+
+          user intent: [canonical description of what the user wants]
+          bot intent: [what the bot will do]
+          bot action: bot say "[full response text]"
+
+          Each line MUST start on a new line. Do not combine them.
+
+      - type: system
+        content: "This is how a conversation between a user and the bot can go:"
+      - "{{ sample_conversation | to_messages_v2 }}"
+      - type: system
+        content: "This is the current conversation between the user and the bot:"
+      - "{{ history | colang | to_messages_v2}}"
+      - type: user
+        content: "user action: {{ user_action }}"
+      - type: system
+        content: "Continuation of the interaction starting with a `user intent:` from the section 'These are the most likely user intents':"
+      - type: assistant
+        content: "user intent: "

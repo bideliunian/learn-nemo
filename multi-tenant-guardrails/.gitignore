@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Secrets
+docker/.env
+
+# Personal notes (not part of the project)
+notes/
+
+# Editor
+.DS_Store
+.idea/
+.vscode/

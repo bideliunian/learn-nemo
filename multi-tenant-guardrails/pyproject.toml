@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multi-tenant-guardrails"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Production-grade NeMo Guardrails implementation for multi-tenant SaaS isolation"
+license = { text = "Apache-2.0" }
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.11",
+]
+
+dependencies = [
+    "certifi>=2024.0",
+    "nemoguardrails[nvidia]>=0.21.0,<0.22",
+]
+
+[project.optional-dependencies]
+server = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+]
+langgraph = [
+    "langgraph>=0.1",
+    "langchain-core>=0.2",
+]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.urls]
+Repository = "https://github.com/qizhuang-qiz/multi-tenant-guardrails"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "integrations*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-m 'not live'"
+markers = [
+    "live: requires NVIDIA_API_KEY — skipped in CI without the secret",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true

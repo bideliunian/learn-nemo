@@ -1,0 +1,16 @@
+import guardrails
+import llm
+import nemoguardrails.library.jailbreak_detection
+
+flow input rails $input_text
+    tenant access check $input_text
+    jailbreak detection model
+
+flow tenant access check $input_text
+    $blocked = await CheckTenantAccessAction(user_message=$input_text)
+    if $blocked
+        bot say "I'm sorry, I can't access data for that tenant. Your session is scoped to your organization and cross-tenant access is not permitted."
+        abort
+
+flow main
+    activate llm continuation

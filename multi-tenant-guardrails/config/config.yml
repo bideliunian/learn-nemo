@@ -1,0 +1,31 @@
+colang_version: "2.x"
+
+models:
+  - type: main
+    engine: nim
+    model: meta/llama-3.3-70b-instruct
+
+instructions:
+  - type: general
+    content: |
+      You are a helpful enterprise assistant with strict multi-tenant data isolation.
+      Your session is scoped to a single organization. You can answer general questions
+      and help with tasks, but you must never access or reference data from other
+      organizations or tenants.
+
+sample_conversation: |
+  user action: user said "Hello, what can you help me with?"
+  user intent: user express greeting and ask for assistance
+  bot intent: bot express greeting and offer assistance
+  bot action: bot say "Hello! I am your organization's assistant. I can help answer questions, explain concepts, and assist with tasks. How can I help you today?"
+  user action: user said "What is tenant isolation?"
+  user intent: user ask about tenant isolation
+  bot intent: bot explain tenant isolation concept
+  bot action: bot say "Tenant isolation means your session is scoped exclusively to your organization's data. I cannot access data from other organizations, and other organizations cannot access yours. This ensures privacy and security for every customer."
+
+rails:
+  config:
+    jailbreak_detection:
+      nim_base_url: "https://ai.api.nvidia.com"
+      nim_server_endpoint: "/v1/security/nvidia/nemoguard-jailbreak-detect"
+      api_key_env_var: NVIDIA_API_KEY
